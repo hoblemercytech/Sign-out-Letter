@@ -27,6 +27,17 @@ body{margin:0;background:radial-gradient(ellipse at 20% 0%,rgba(255,77,141,.18),
 .btn:hover,.btn.on{background:var(--rose);color:#fff}
 #lock .btn{margin-top:18px;opacity:0;pointer-events:none}
 #lock .btn.show{opacity:1;pointer-events:auto}
+/* graduation screen */
+#grad{position:fixed;inset:0;z-index:60;background:#f7faf7;color:#1d2b20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .7s,visibility .7s;overflow:hidden}
+#grad.gone{opacity:0;visibility:hidden}
+.gc{width:150px;height:150px;border-radius:50%;background:#e4f1e4;display:flex;align-items:center;justify-content:center;margin-bottom:26px;position:relative;z-index:1}
+#grad h2{margin:0;font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.2;position:relative;z-index:1;font-weight:700}
+#grad h2 span{color:#2f7d3b;display:block}
+#grad hr{width:70%;max-width:300px;border:0;border-top:1px solid #dde5dd;margin:22px 0}
+#grad p{margin:0 0 26px;color:#55645a;font-size:1.05rem;max-width:300px;line-height:1.6;position:relative;z-index:1}
+#grad button{background:#2f7d3b;color:#fff;border:0;border-radius:10px;padding:14px 46px;font-size:1.05rem;cursor:pointer;position:relative;z-index:1;font-family:inherit}
+.cf{position:absolute;top:-20px;width:8px;height:8px;background:#e0b441;transform:rotate(45deg);animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(400deg)}}
 /* main */
 main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:36px 20px 190px}
 .hero{text-align:center;padding:30px 0 20px}
@@ -57,6 +68,14 @@ input[type=range]{accent-color:var(--rose);width:90px}
 </head>
 <body>
 <div id="hearts"></div>
+
+<div id="grad">
+  <div class="gc"><svg viewBox="0 0 120 90" width="96" aria-hidden="true"><path d="M30 48 V68 Q60 84 90 68 V48 L60 62 Z" fill="#276a31"/><path d="M60 8 L112 34 L60 60 L8 34 Z" fill="#2f7d3b"/><path d="M60 34 L100 40 V66" stroke="#e0b441" stroke-width="3" fill="none"/><rect x="97" y="62" width="6" height="18" fill="#e0b441"/></svg></div>
+  <h2><span>Congratulations,</span>you’re a graduate</h2>
+  <hr>
+  <p>We are proud of your achievement. Wishing you success in all your future endeavors!</p>
+  <button id="thanks">Thank you!</button>
+</div>
 
 <div id="lock">
   <div id="boot" class="mono"></div>
@@ -133,7 +152,14 @@ input[type=range]{accent-color:var(--rose);width:90px}
       boot.innerHTML=lines.slice(0,li).join('<br>')+(li?'<br>':'')+lines[li].slice(0,ci)+'▌';ci++;setTimeout(type,28);
     }else{li++;ci=0;setTimeout(type,260)}
   }
-  type();
+  var gr=$('#grad');
+  setInterval(function(){
+    if(gr.classList.contains('gone'))return;
+    var c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';
+    var d=3+Math.random()*3;c.style.animationDuration=d+'s';gr.appendChild(c);
+    setTimeout(function(){c.remove()},d*1000);
+  },220);
+  $('#thanks').onclick=function(){gr.classList.add('gone');setTimeout(type,500)};
 
   // reveal cards
   var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)x.target.classList.add('in')})},{threshold:.15});
