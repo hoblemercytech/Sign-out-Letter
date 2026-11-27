@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For You ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&family=Dancing+Script:wght@600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff3f6;--surface:#ffffff;--text:#3a1626;--muted:#7a4a5e;--rose:#d6246e;--cyan:#0a7f95;--line:rgba(214,36,110,.25);--glow:rgba(214,36,110,.25);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0710;--surface:#160d1c;--text:#f6e9f0;--muted:#b79aab;--rose:#ff4d8d;--cyan:#6ee7f9;--line:rgba(255,77,141,.3);--glow:rgba(255,77,141,.35)}}
+:root[data-theme="dark"]{--bg:#0b0710;--surface:#160d1c;--text:#f6e9f0;--muted:#b79aab;--rose:#ff4d8d;--cyan:#6ee7f9;--line:rgba(255,77,141,.3);--glow:rgba(255,77,141,.35)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 0%,rgba(255,77,141,.18),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(110,231,249,.12),transparent 50%),var(--bg);color:var(--text);font-family:"Playfair Display",Georgia,serif;line-height:1.8;min-height:100vh;overflow-x:hidden}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+#hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.h{position:absolute;bottom:-40px;color:var(--rose);opacity:.35;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+/* lock screen */
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .9s,visibility .9s}
+#lock.gone{opacity:0;visibility:hidden}
+#boot{font-size:.8rem;color:var(--cyan);min-height:5.5em;text-align:left;max-width:320px;width:100%}
+.heart{font-size:3.4rem;color:var(--rose);animation:beat 1.2s infinite;filter:drop-shadow(0 0 14px var(--glow));margin:8px 0}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
+.btn{font-family:"JetBrains Mono",ui-monospace,monospace;background:transparent;color:var(--text);border:1px solid var(--rose);border-radius:999px;padding:12px 22px;font-size:.85rem;cursor:pointer;box-shadow:0 0 18px var(--glow);transition:.2s}
+.btn:hover,.btn.on{background:var(--rose);color:#fff}
+#lock .btn{margin-top:18px;opacity:0;pointer-events:none}
+#lock .btn.show{opacity:1;pointer-events:auto}
+/* main */
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:36px 20px 190px}
+.hero{text-align:center;padding:30px 0 20px}
+.hero h1{font-family:"Dancing Script",cursive;font-size:clamp(2.6rem,10vw,4rem);margin:0;color:var(--rose);text-shadow:0 0 24px var(--glow);font-weight:600}
+.tag{font-size:.75rem;color:var(--cyan);letter-spacing:.08em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 22px;margin:22px 0;box-shadow:0 0 30px var(--glow);opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.card.in{opacity:1;transform:none}
+.card h2{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;color:var(--cyan);letter-spacing:.08em;margin:0 0 14px;font-weight:400}
+.card p{margin:0 0 14px;font-size:1.06rem}
+.card p:last-child{margin:0}
+p.say{border-left:2px solid transparent;padding-left:10px;margin-left:-12px;transition:.3s}
+p.say.speaking{border-color:var(--rose);color:var(--rose);background:linear-gradient(90deg,var(--glow),transparent)}
+.sign{font-family:"Dancing Script",cursive;font-size:1.9rem;color:var(--rose);text-align:right}
+/* voice dock */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.dockin{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.row .btn{padding:9px 14px;font-size:.78rem;box-shadow:none}
+#status{font-size:.72rem;color:var(--muted);text-align:center;min-height:1.2em}
+.name{color:var(--cyan)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-right:6px;vertical-align:middle}
+.eq i{width:3px;background:var(--rose);height:3px;display:block}
+.talking .eq i{animation:eq .6s infinite ease-in-out}
+.talking .eq i:nth-child(2){animation-delay:.15s}.talking .eq i:nth-child(3){animation-delay:.3s}
+@keyframes eq{50%{height:12px}}
+input[type=range]{accent-color:var(--rose);width:90px}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+
+<div id="lock">
+  <div id="boot" class="mono"></div>
+  <div class="heart">♥</div>
+  <div class="tag mono">1 new message · encrypted with love</div>
+  <button class="btn" id="open">Open your letter ♥</button>
+</div>
+
+<main>
+  <div class="hero">
+    <div class="tag mono">&gt; message.decrypted()</div>
+    <h1>To my beautiful girl</h1>
+    <div class="tag mono">tap “Read to me” below and let Echo read it aloud</div>
+  </div>
+
+  <section class="card"><h2>// 01 · CONGRATULATIONS</h2>
+    <p class="say">First of all, congratulations on your sign-out! ❤️</p>
+    <p class="say">Today is a beautiful reminder of how far you’ve come, how much you’ve achieved, and how much more you are capable of achieving. I’m so proud of you, and I pray that this is just the beginning of many greater things in your life.</p>
+    <p class="say">I want you to know that you are one of the nicest people I have ever met. I love how friendly you are to everyone around you, how simple and genuine you are, and how you carry yourself with so much kindness. I appreciate the little things you do, especially how freely and willingly you help whenever I ask you to do something. Those little things mean more to me than you may ever realise.</p>
+    <p class="say">Honestly, even as life happens and takes us on different paths somehow, I know I would still be grateful that I got to know someone as wonderful as you. Having you in my life is something I will always appreciate, and I hope you never forget how special you are to me.</p>
+  </section>
+
+  <section class="card"><h2>// 02 · MY PRAYERS FOR YOU</h2>
+    <p class="say">As you sign out today, I pray that God opens greater doors for you and leads you into a future filled with success, peace, happiness, and endless opportunities.</p>
+    <p class="say">May He bless the work of your hands, crown your efforts with success, and grant you wisdom and favour wherever you go. May you never lack help when you need it, and may the right people always find their way into your life.</p>
+    <p class="say">I pray that your next chapter is even more beautiful than the one you are leaving behind. May you find fulfilment in your dreams, strength in difficult moments, and reasons to smile even when life gets challenging. May your hard work never be in vain, and may you always have something to be grateful for.</p>
+  </section>
+
+  <section class="card"><h2>// 03 · A LITTLE ADVICE FROM SOMEONE WHO CARES</h2>
+    <p class="say">As you step into this new chapter, please never lose the beautiful parts of yourself that make you who you are. Keep being kind, keep being humble, and keep treating people with the same love and respect you would want for yourself.</p>
+    <p class="say">But always remember to choose yourself, too. Don’t let your kindness become a reason for people to take advantage of you. Learn to set boundaries, protect your peace, and never be afraid to say no when you need to.</p>
+    <p class="say">Believe in yourself, even when things don’t go as planned. Take your time, make wise decisions, and never compare your journey to anyone else’s. You have your own path, and I believe there are so many beautiful things waiting for you.</p>
+  </section>
+
+  <section class="card"><h2>// 04 · END OF MESSAGE</h2>
+    <p class="say">Once again, congratulations, I’m proud of you, I’m happy for you, and I’m genuinely excited about the amazing woman you are becoming.</p>
+    <p class="say">Keep shining, keep growing, and never forget how much you are loved and appreciated.</p>
+    <p class="say">With all my love,</p>
+    <p class="sign say">Your person ❤️</p>
+  </section>
+</main>
+
+<div id="dock">
+  <div class="dockin">
+    <div id="status" class="mono"><span class="eq"><i></i><i></i><i></i></span><span class="name">Echo</span> · your voice assistant is ready</div>
+    <div class="row">
+      <button class="btn" id="play">▶ Read to me</button>
+      <button class="btn" id="pause">⏸ Pause</button>
+      <button class="btn" id="stop">■ Stop</button>
+      <button class="btn" id="mic">🎙 Voice</button>
+      <input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.92" aria-label="Speed">
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  // floating hearts
+  var hs=$('#hearts');
+  setInterval(function(){
+    var e=document.createElement('span');e.className='h';e.textContent='♥';
+    e.style.left=Math.random()*100+'%';e.style.fontSize=(10+Math.random()*18)+'px';
+    var d=8+Math.random()*8;e.style.animationDuration=d+'s';hs.appendChild(e);
+    setTimeout(function(){e.remove()},d*1000);
+  },900);
+
+  // boot sequence
+  var lines=['> initializing love.exe …','> loading memories … ok','> decrypting message … ok','> status: you are loved ♥'];
+  var boot=$('#boot'),li=0,ci=0;
+  function type(){
+    if(li>=lines.length){$('#open').classList.add('show');return}
+    if(ci<=lines[li].length){
+      boot.innerHTML=lines.slice(0,li).join('<br>')+(li?'<br>':'')+lines[li].slice(0,ci)+'▌';ci++;setTimeout(type,28);
+    }else{li++;ci=0;setTimeout(type,260)}
+  }
+  type();
+
+  // reveal cards
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)x.target.classList.add('in')})},{threshold:.15});
+  document.querySelectorAll('.card').forEach(function(c){io.observe(c)});
+
+  // voice assistant (text-to-speech)
+  var synth=window.speechSynthesis,paras=[].slice.call(document.querySelectorAll('p.say')),
+      idx=0,active=false,voice=null,status=$('#status');
+  function say(t){status.innerHTML='<span class="eq"><i></i><i></i><i></i></span><span class="name">Echo</span> · '+t}
+  function pickVoice(){
+    if(!synth)return;
+    var v=synth.getVoices().filter(function(x){return /^en/i.test(x.lang)});
+    voice=v.filter(function(x){return /samantha|aria|jenny|zira|female|serena|karen|moira|google uk english female/i.test(x.name)})[0]||v[0]||null;
+  }
+  if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+  function mark(i){paras.forEach(function(p,k){p.classList.toggle('speaking',k===i)});
+    if(paras[i])paras[i].scrollIntoView({behavior:'smooth',block:'center'})}
+  function speak(i){
+    if(!synth){say('voice is not supported on this browser');return}
+    if(i>=paras.length){finish();return}
+    idx=i;active=true;mark(i);
+    var u=new SpeechSynthesisUtterance(paras[i].textContent.replace(/❤️/g,''));
+    if(voice)u.voice=voice;u.lang=(voice&&voice.lang)||'en-US';
+    u.rate=parseFloat($('#rate').value);u.pitch=1.05;
+    u.onstart=function(){document.body.classList.add('talking');say('reading to you … '+(i+1)+'/'+paras.length)};
+    u.onend=function(){if(active)setTimeout(function(){if(active)speak(i+1)},350)};
+    u.onerror=function(){};
+    synth.speak(u);
+  }
+  function finish(){active=false;mark(-1);document.body.classList.remove('talking');say('that’s everything. I love you, too. ♥')}
+  function play(){if(synth&&synth.paused){synth.resume();document.body.classList.add('talking');say('resumed');return}
+    if(synth)synth.cancel();speak(0)}
+  function pause(){if(synth){synth.pause();document.body.classList.remove('talking');say('paused')}}
+  function stop(){active=false;if(synth)synth.cancel();mark(-1);document.body.classList.remove('talking');say('stopped · ready when you are')}
+  function next(){if(synth)synth.cancel();speak(Math.min(idx+1,paras.length))}
+  $('#play').onclick=play;$('#pause').onclick=pause;$('#stop').onclick=stop;
+  $('#rate').onchange=function(){if(active){synth.cancel();speak(idx)}};
+
+  // open button
+  $('#open').onclick=function(){
+    $('#lock').classList.add('gone');
+    if(synth){var u=new SpeechSynthesisUtterance('');synth.speak(u)} // unlock audio on mobile
+    say('hi beautiful. tap “Read to me” and I’ll read it to you.');
+  };
+
+  // voice commands (speech recognition)
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,micOn=false;
+  $('#mic').onclick=function(){
+    if(!SR){say('voice commands aren’t supported here, use the buttons');return}
+    if(micOn){micOn=false;rec&&rec.stop();$('#mic').classList.remove('on');say('mic off');return}
+    rec=new SR();rec.lang='en-US';rec.continuous=true;
+    rec.onresult=function(e){
+      var t=e.results[e.results.length-1][0].transcript.toLowerCase();
+      if(/read|play|start|begin/.test(t))play();
+      else if(/pause|wait/.test(t))pause();
+      else if(/resume|continue/.test(t))play();
+      else if(/stop|quiet/.test(t))stop();
+      else if(/next/.test(t))next();
+    };
+    rec.onend=function(){if(micOn){try{rec.start()}catch(x){}}};
+    try{rec.start();micOn=true;$('#mic').classList.add('on');say('listening … say “read”, “pause”, “next” or “stop”')}catch(x){}
+  };
+})();
+</script>
+</body>
+</html>
